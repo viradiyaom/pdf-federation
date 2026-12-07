@@ -1,0 +1,39 @@
+{
+  "name": "app-1",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "for app in app-1 mfe1 mfe2 mfe3 mfe4; do ng serve $app & done; wait",
+    "build": "for app in app-1 mfe1 mfe2 mfe3 mfe4; do ng build $app || exit 1; done",
+    "test": "for app in app-1 mfe1 mfe2 mfe3 mfe4; do ng test $app --watch=false || exit 1; done"
+  },
+  "private": true,
+  "packageManager": "npm@11.9.0",
+  "dependencies": {
+    "@angular-architects/native-federation": "^21.2.6",
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "es-module-shims": "^1.5.12",
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^21.2.24",
+    "@angular/build": "^21.2.24",
+    "@angular/cli": "^21.2.24",
+    "@angular/compiler-cli": "^21.2.0",
+    "@tailwindcss/postcss": "^4.1.12",
+    "jsdom": "^28.0.0",
+    "postcss": "^8.5.3",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}

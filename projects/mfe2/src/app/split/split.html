@@ -1,0 +1,369 @@
+@switch (step()) {
+  @case ('select') {
+    <app-file-select
+      title="Split PDF file"
+      subtitle="Separate one page or a whole set for easy conversion into independent PDF files."
+      [multiple]="false"
+      (files)="open($event)"
+    />
+  }
+
+  @case ('upload') {
+    <app-upload-progress title="Uploading file 1 of 1" [percent]="percent()" />
+  }
+
+  @case ('options') {
+    <div
+      (appFileDrop)="open($event)"
+      class="flex min-h-[calc(100vh-60px)] flex-col bg-[#f4f3f9] text-[#33333b] lg:flex-row"
+    >
+      <section class="flex flex-1 flex-wrap content-start justify-center gap-8 px-6 py-16">
+        @if (tab() === 'range') {
+          @for (range of previewRanges(); track $index) {
+            <figure class="text-center">
+              <figcaption class="mb-3 text-lg">Range {{ $index + 1 }}</figcaption>
+              <div class="flex items-center gap-2 border border-dashed border-gray-500 p-4">
+                <div class="w-[198px] rounded-lg bg-white p-3 shadow-sm">
+                  <div class="flex h-[200px] items-center justify-center p-3">
+                    @if (thumbnails()[range.from - 1]; as src) {
+                      <img [src]="src" alt="" class="max-h-full max-w-full shadow-md" />
+                    } @else {
+                      <span class="font-bold text-[#e5322d]">PDF</span>
+                    }
+                  </div>
+                  <p class="text-center text-sm">{{ range.from }}</p>
+                </div>
+                @if (range.to > range.from) {
+                  <span class="text-2xl font-bold" aria-hidden="true">···</span>
+                  <div class="w-[198px] rounded-lg bg-white p-3 shadow-sm">
+                    <div class="flex h-[200px] items-center justify-center p-3">
+                      @if (thumbnails()[range.to - 1]; as src) {
+                        <img [src]="src" alt="" class="max-h-full max-w-full shadow-md" />
+                      } @else {
+                        <span class="font-bold text-[#e5322d]">PDF</span>
+                      }
+                    </div>
+                    <p class="text-center text-sm">{{ range.to }}</p>
+                  </div>
+                }
+              </div>
+            </figure>
+          }
+        } @else {
+          @for (page of allPages(); track page) {
+            @let checked = extractMode() === 'all' || selected().has(page);
+            <button
+              type="button"
+              class="relative w-[198px] cursor-pointer self-start rounded-lg bg-white p-3 shadow-sm disabled:cursor-default"
+              [attr.aria-label]="'Page ' + page"
+              [attr.aria-pressed]="checked"
+              [disabled]="extractMode() === 'all'"
+              (click)="toggle(page)"
+            >
+              @if (checked) {
+                <span
+                  class="absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#47cf8a] text-white"
+                  >✓</span
+                >
+              }
+              <div class="flex h-[200px] items-center justify-center p-3">
+                @if (thumbnails()[page - 1]; as src) {
+                  <img [src]="src" alt="" class="max-h-full max-w-full shadow-md" />
+                } @else {
+                  <span class="font-bold text-[#e5322d]">PDF</span>
+                }
+              </div>
+              <p class="text-center text-sm">{{ page }}</p>
+            </button>
+          }
+        }
+      </section>
+
+      <aside
+        class="flex flex-col border-l border-gray-300 bg-white lg:sticky lg:top-0 lg:h-[calc(100vh-60px)] lg:w-[440px]"
+      >
+        <h2 class="border-b border-gray-300 py-5 text-center text-2xl font-bold">Split</h2>
+        <div class="grid grid-cols-3">
+          @for (item of tabs; track item.id) {
+            @let active = tab() === item.id;
+            <button
+              type="button"
+              class="relative flex cursor-pointer flex-col items-center gap-2 border-r border-gray-300 py-4 last:border-r-0 disabled:cursor-not-allowed"
+              [class]="active ? 'text-[#33333b]' : 'border-b text-gray-400'"
+              [attr.aria-pressed]="active"
+              [disabled]="item.id === 'size'"
+              [title]="item.id === 'size' ? 'Not available yet' : ''"
+              (click)="tab.set(item.id === 'pages' ? 'pages' : 'range')"
+            >
+              @if (active) {
+                <span
+                  class="absolute top-2 left-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#47cf8a] text-xs text-white"
+                  aria-hidden="true"
+                  >✓</span
+                >
+              }
+              <svg
+                viewBox="0 0 40 32"
+                class="h-9 w-11 fill-none stroke-current stroke-2"
+                aria-hidden="true"
+              >
+                <path [attr.d]="item.icon" />
+              </svg>
+              {{ item.label }}
+            </button>
+          }
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-y-auto py-6">
+          @if (tab() === 'range') {
+            <div class="px-6">
+              <h3 class="mb-3 font-bold">Range mode:</h3>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="flex-1 cursor-pointer rounded-lg border-2 py-4 shadow-sm"
+                  [class]="
+                    rangeMode() === 'custom'
+                      ? 'border-[#e5322d] text-[#e5322d]'
+                      : 'border-transparent bg-[#f4f3f9] text-gray-500'
+                  "
+                  [attr.aria-pressed]="rangeMode() === 'custom'"
+                  (click)="rangeMode.set('custom')"
+                >
+                  Custom
+                </button>
+                <button
+                  type="button"
+                  class="flex-1 cursor-pointer rounded-lg border-2 py-4 shadow-sm"
+                  [class]="
+                    rangeMode() === 'fixed'
+                      ? 'border-[#e5322d] text-[#e5322d]'
+                      : 'border-transparent bg-[#f4f3f9] text-gray-500'
+                  "
+                  [attr.aria-pressed]="rangeMode() === 'fixed'"
+                  (click)="rangeMode.set('fixed')"
+                >
+                  Fixed
+                </button>
+                <button
+                  type="button"
+                  class="flex-1 cursor-not-allowed rounded-lg border-2 border-transparent bg-[#f4f3f9] py-4 text-gray-400 shadow-sm"
+                  title="Not available yet"
+                  disabled
+                >
+                  Smart ✦
+                </button>
+              </div>
+            </div>
+
+            @if (rangeMode() === 'custom') {
+              @for (range of ranges(); track $index) {
+                <fieldset
+                  class="mt-5 px-6"
+                  (dragover)="$event.preventDefault()"
+                  (drop)="$event.preventDefault(); drop($index)"
+                >
+                  <div class="mb-2 flex items-center gap-2">
+                    <button
+                      type="button"
+                      class="cursor-move text-xl"
+                      draggable="true"
+                      [attr.aria-label]="
+                        'Move range ' + ($index + 1) + ' with up and down arrow keys'
+                      "
+                      (dragstart)="dragStart($index)"
+                      (keydown.arrowup)="$event.preventDefault(); moveRange($index, $index - 1)"
+                      (keydown.arrowdown)="$event.preventDefault(); moveRange($index, $index + 1)"
+                    >
+                      ⇕
+                    </button>
+                    <span>Range</span>
+                    <span class="rounded bg-[#e8e7f0] px-2">{{ $index + 1 }}</span>
+                    @if (ranges().length > 1) {
+                      <button
+                        type="button"
+                        class="ml-auto cursor-pointer px-1"
+                        [attr.aria-label]="'Remove range ' + ($index + 1)"
+                        (click)="removeRange($index)"
+                      >
+                        ✕
+                      </button>
+                    }
+                  </div>
+                  <div class="flex gap-4">
+                    <label
+                      class="flex flex-1 items-stretch overflow-hidden rounded border border-gray-500"
+                    >
+                      <span
+                        class="flex items-center border-r border-gray-500 px-3 text-xs font-bold whitespace-nowrap"
+                        >from page</span
+                      >
+                      <input
+                        #from
+                        type="number"
+                        min="1"
+                        class="top-0 m-0 h-11 w-full min-w-0 flex-1 border-0 bg-white py-0 pr-1 pl-2 text-right [&::-webkit-inner-spin-button]:opacity-100"
+                        [max]="pageCount()"
+                        [value]="range.from"
+                        (change)="setRange($index, 'from', from)"
+                      />
+                    </label>
+                    <label
+                      class="flex flex-1 items-stretch overflow-hidden rounded border border-gray-500"
+                    >
+                      <span
+                        class="flex items-center border-r border-gray-500 px-3 text-xs font-bold whitespace-nowrap"
+                        >to</span
+                      >
+                      <input
+                        #to
+                        type="number"
+                        min="1"
+                        class="top-0 m-0 h-11 w-full min-w-0 flex-1 border-0 bg-white py-0 pr-1 pl-2 text-right [&::-webkit-inner-spin-button]:opacity-100"
+                        [max]="pageCount()"
+                        [value]="range.to"
+                        (change)="setRange($index, 'to', to)"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+              }
+              <div class="mt-4 border-t border-gray-200 pt-4 text-center">
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-lg border-2 border-[#e5322d] px-4 py-1 font-bold text-[#e5322d] hover:bg-red-50"
+                  (click)="addRange()"
+                >
+                  + Add Range
+                </button>
+              </div>
+            } @else {
+              <div class="mt-5 flex px-6">
+                <label
+                  class="flex flex-1 items-stretch overflow-hidden rounded border border-gray-500"
+                >
+                  <span
+                    class="flex items-center border-r border-gray-500 px-3 text-xs font-bold whitespace-nowrap"
+                    >split into page ranges of</span
+                  >
+                  <input
+                    #size
+                    type="number"
+                    min="1"
+                    class="top-0 m-0 h-11 w-full min-w-0 flex-1 border-0 bg-white py-0 pr-1 pl-2 text-right [&::-webkit-inner-spin-button]:opacity-100"
+                    [max]="pageCount()"
+                    [value]="fixedSize()"
+                    (change)="setFixedSize(size)"
+                  />
+                </label>
+              </div>
+            }
+          } @else {
+            <div class="px-6">
+              <h3 class="mb-3 font-bold">Extract mode:</h3>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="flex-1 cursor-pointer rounded-lg border-2 py-4 shadow-sm"
+                  [class]="
+                    extractMode() === 'all'
+                      ? 'border-[#e5322d] text-[#e5322d]'
+                      : 'border-transparent bg-[#f4f3f9] text-gray-500'
+                  "
+                  [attr.aria-pressed]="extractMode() === 'all'"
+                  (click)="extractMode.set('all')"
+                >
+                  Extract all pages
+                </button>
+                <button
+                  type="button"
+                  class="flex-1 cursor-pointer rounded-lg border-2 py-4 shadow-sm"
+                  [class]="
+                    extractMode() === 'select'
+                      ? 'border-[#e5322d] text-[#e5322d]'
+                      : 'border-transparent bg-[#f4f3f9] text-gray-500'
+                  "
+                  [attr.aria-pressed]="extractMode() === 'select'"
+                  (click)="extractMode.set('select')"
+                >
+                  Select pages
+                </button>
+              </div>
+            </div>
+          }
+
+          <div class="px-6">
+            @if (tab() === 'range' ? rangeMode() === 'custom' : extractMode() === 'select') {
+              <label class="mt-6 flex cursor-pointer items-center gap-3">
+                <input
+                  #merge
+                  type="checkbox"
+                  class="h-6 w-6 accent-[#e5322d]"
+                  [checked]="mergeOutput()"
+                  (change)="mergeOutput.set(merge.checked)"
+                />
+                {{ tab() === 'range' ? 'Merge all ranges' : 'Merge extracted pages' }} in one PDF
+                file.
+              </label>
+            }
+
+            <div
+              class="mt-6 flex gap-3 rounded-md border border-sky-500 bg-sky-50 p-4"
+              aria-live="polite"
+            >
+              <span
+                class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-sky-600 text-[10px] text-sky-600"
+                aria-hidden="true"
+                >i</span
+              >
+              <p>
+                Selected pages will be converted into
+                {{ outputs().length === 1 ? 'one PDF file' : 'separate PDF files' }}.
+                <strong class="font-bold">{{ outputs().length }} PDF</strong> will be created.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center justify-center gap-4 rounded-xl bg-[#e5322d] py-6 text-2xl font-bold text-white shadow-lg hover:bg-[#d62b26] disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="!outputs().length"
+            (click)="split()"
+          >
+            Split PDF
+            <span
+              class="flex h-6 w-6 items-center justify-center rounded-full bg-white text-base text-[#e5322d]"
+              aria-hidden="true"
+              >→</span
+            >
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+
+  @case ('process') {
+    <div
+      class="flex min-h-[calc(100vh-60px)] flex-col items-center bg-[#f4f3f9] pt-24"
+      role="status"
+    >
+      <div
+        class="h-16 w-16 animate-spin rounded-full border-4 border-[#e5322d] border-t-transparent"
+      ></div>
+      <p class="mt-6 text-[22px] font-bold text-[#33333b]">Splitting PDF...</p>
+    </div>
+  }
+
+  @case ('done') {
+    <app-done-screen
+      title="PDF has been split!"
+      downloadLabel="Download split PDF"
+      current="/split_pdf"
+      (download)="download()"
+      (back)="back()"
+      (remove)="reset()"
+    />
+  }
+}

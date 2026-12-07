@@ -1,0 +1,75 @@
+@switch (step()) {
+  @case ('select') {
+    <app-file-select
+      title="Convert PDF to WORD"
+      subtitle="Turn the text of your PDF files into editable DOCX documents."
+      (files)="addFiles($event)"
+    />
+  }
+
+  @case ('upload') {
+    <app-upload-progress
+      [title]="'Uploading file ' + progress().current + ' of ' + progress().total"
+      [percent]="progress().percent"
+    />
+  }
+
+  @case ('options') {
+    <app-tool-layout
+      title="PDF to Word"
+      actionLabel="Convert to WORD"
+      [files]="files()"
+      (add)="addFiles($event)"
+      (remove)="remove($event)"
+      (action)="convert()"
+    >
+      <fieldset>
+        <legend class="sr-only">Text recognition</legend>
+        <label class="mb-4 flex w-full gap-3 rounded-lg border border-gray-600 p-4">
+          <input type="radio" name="ocr" class="mt-1 h-5 w-5 accent-[#33333b]" checked />
+          <span>
+            <span class="font-bold">No OCR</span>
+            <br />
+            <span class="text-sm">
+              Convert PDFs with selectable text into editable Word files. Images and layout are not
+              kept.
+            </span>
+          </span>
+        </label>
+        <label
+          class="flex w-full cursor-not-allowed gap-3 rounded-lg border border-gray-300 p-4 text-gray-400"
+        >
+          <input type="radio" name="ocr" class="mt-1 h-5 w-5" disabled />
+          <span>
+            <span class="font-bold">OCR</span> (not available yet)
+            <br />
+            <span class="text-sm">Convert scanned PDFs into editable Word files.</span>
+          </span>
+        </label>
+      </fieldset>
+    </app-tool-layout>
+  }
+
+  @case ('process') {
+    <div
+      class="flex min-h-[calc(100vh-60px)] flex-col items-center bg-[#f4f3f9] pt-24"
+      role="status"
+    >
+      <div
+        class="h-16 w-16 animate-spin rounded-full border-4 border-[#e5322d] border-t-transparent"
+      ></div>
+      <p class="mt-6 text-[22px] font-bold text-[#33333b]">Converting to Word...</p>
+    </div>
+  }
+
+  @case ('done') {
+    <app-done-screen
+      title="PDF has been converted!"
+      downloadLabel="Download WORD"
+      current="/pdf_to_word"
+      (download)="download()"
+      (back)="back()"
+      (remove)="reset()"
+    />
+  }
+}

@@ -1,0 +1,99 @@
+@switch (step()) {
+  @case ('select') {
+    <app-file-select
+      title="Compress PDF files"
+      subtitle="Reduce file size while optimizing for maximal PDF quality."
+      (files)="addFiles($event)"
+    />
+  }
+
+  @case ('upload') {
+    <app-upload-progress
+      [title]="'Uploading file ' + progress().current + ' of ' + progress().total"
+      [percent]="progress().percent"
+    />
+  }
+
+  @case ('options') {
+    <app-tool-layout
+      title="Compression level"
+      actionLabel="Compress PDF"
+      [files]="files()"
+      (add)="addFiles($event)"
+      (remove)="remove($event)"
+      (action)="compress()"
+    >
+      <fieldset>
+        <legend class="sr-only">Compression level</legend>
+        @for (item of levels; track item[0]) {
+          <label
+            class="mb-4 flex w-full cursor-pointer gap-3 rounded-lg border p-4"
+            [class]="level() === item[0] ? 'border-gray-600' : 'border-gray-300'"
+          >
+            <input
+              type="radio"
+              name="level"
+              class="mt-1 h-5 w-5 accent-[#33333b]"
+              [checked]="level() === item[0]"
+              (change)="level.set(item[0])"
+            />
+            <span>
+              <span class="font-bold">{{ item[1].label }}</span>
+              <br />
+              <span class="text-sm">{{ item[1].hint }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+    </app-tool-layout>
+  }
+
+  @case ('process') {
+    <div
+      class="flex min-h-[calc(100vh-60px)] flex-col items-center bg-[#f4f3f9] pt-24"
+      role="status"
+    >
+      <div
+        class="h-16 w-16 animate-spin rounded-full border-4 border-[#e5322d] border-t-transparent"
+      ></div>
+      <p class="mt-6 text-[22px] font-bold text-[#33333b]">Compressing PDF...</p>
+    </div>
+  }
+
+  @case ('done') {
+    <app-done-screen
+      [title]="files().length > 1 ? 'PDFs have been compressed!' : 'PDF has been compressed!'"
+      downloadLabel="Download compressed PDF"
+      current="/compress_pdf"
+      (download)="download()"
+      (back)="back()"
+      (remove)="reset()"
+    >
+      <div class="mt-8 flex items-center gap-8">
+        <div
+          class="flex h-[84px] w-[84px] items-center justify-center rounded-full"
+          [style.background]="'conic-gradient(#e5322d ' + saved() + '%, #cfced6 0)'"
+        >
+          <div
+            class="flex h-[70px] w-[70px] flex-col items-center justify-center rounded-full bg-[#f4f3f9]"
+          >
+            <span class="text-xl font-bold">{{ saved() }}%</span>
+            <span class="text-[8px] font-bold">SAVED</span>
+          </div>
+        </div>
+        <div>
+          <p>
+            @if (sizes().after < sizes().before) {
+              Your {{ files().length > 1 ? 'PDFs are' : 'PDF is' }} now {{ saved() }}% smaller!
+            } @else {
+              This file is already as small as we can make it.
+            }
+          </p>
+          <p class="font-bold">
+            {{ formatSize(sizes().before) }} → {{ formatSize(sizes().after) }}
+          </p>
+        </div>
+      </div>
+    </app-done-screen>
+  }
+}

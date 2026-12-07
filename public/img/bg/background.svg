@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <rect width="1440" height="900" fill="#f5f5fa"/>
+  <!-- Top-right large coral/pink blob -->
+  <circle cx="1360" cy="120" r="220" fill="#f7c5c5" opacity="0.35"/>
+  <circle cx="1300" cy="80" r="160" fill="#f5b8b8" opacity="0.25"/>
+  <!-- Bottom-left medium pink blob -->
+  <circle cx="80" cy="820" r="160" fill="#f7c5c5" opacity="0.3"/>
+  <circle cx="40" cy="780" r="100" fill="#f5b8b8" opacity="0.2"/>
+  <!-- Subtle mid blob top-right -->
+  <circle cx="1420" cy="300" r="100" fill="#ee6c4d" opacity="0.06"/>
+  <!-- Bottom-right faint -->
+  <circle cx="1380" cy="860" r="80" fill="#f7c5c5" opacity="0.18"/>
+</svg>

@@ -1,0 +1,138 @@
+@switch (step()) {
+  @case ('select') {
+    <app-file-select
+      title="Merge PDF files"
+      subtitle="Combine PDFs in the order you want with the easiest PDF merger available."
+      [multiple]="true"
+      (files)="addFiles($event)"
+    />
+  }
+
+  @case ('upload') {
+    <app-upload-progress
+      [title]="'Uploading file ' + progress().current + ' of ' + progress().total"
+      [percent]="progress().percent"
+    />
+  }
+
+  @case ('arrange') {
+    <div
+      (appFileDrop)="addFiles($event)"
+      class="flex min-h-[calc(100vh-60px)] flex-col bg-[#f4f3f9] text-[#33333b] lg:flex-row"
+    >
+      <section class="relative flex-1 px-6 py-16 lg:px-24">
+        <ul class="flex flex-wrap justify-center gap-2">
+          @for (file of files(); track file.id; let i = $index) {
+            <li
+              class="group relative w-[198px] cursor-move rounded-lg bg-white p-3 shadow-sm"
+              draggable="true"
+              tabindex="0"
+              [attr.aria-label]="file.name + ', use left and right arrow keys to reorder'"
+              (dragstart)="dragStart(i)"
+              (dragover)="$event.preventDefault()"
+              (drop)="$event.preventDefault(); drop(i)"
+              (keydown.arrowleft)="move(i, i - 1)"
+              (keydown.arrowright)="move(i, i + 1)"
+            >
+              <button
+                type="button"
+                class="absolute top-2 right-2 h-7 w-7 cursor-pointer rounded-full bg-white opacity-0 shadow group-hover:opacity-100 focus:opacity-100"
+                [attr.aria-label]="'Remove ' + file.name"
+                (click)="remove(file.id)"
+              >
+                ✕
+              </button>
+              <div class="flex h-[200px] items-center justify-center p-4">
+                @if (file.thumbnail) {
+                  <img
+                    [src]="file.thumbnail"
+                    alt=""
+                    draggable="false"
+                    class="max-h-full max-w-full shadow-md"
+                  />
+                } @else {
+                  <span class="font-bold text-[#e5322d]">PDF</span>
+                }
+              </div>
+              <p class="truncate text-center text-sm" [title]="file.name">{{ file.name }}</p>
+            </li>
+          }
+        </ul>
+
+        <div class="absolute top-14 right-6 flex flex-col items-center gap-3">
+          <label
+            class="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#e5322d] text-3xl text-white shadow-md focus-within:ring-2"
+            title="Add more files"
+          >
+            +
+            <span class="absolute -top-2 -left-2 rounded-full bg-black px-2 text-xs leading-5">
+              {{ files().length }}
+            </span>
+            <input
+              type="file"
+              multiple
+              accept="application/pdf"
+              class="sr-only"
+              aria-label="Add more files"
+              (change)="onInput($event)"
+            />
+          </label>
+          <button
+            type="button"
+            class="h-9 w-9 cursor-pointer rounded-full bg-white text-xs font-bold shadow"
+            title="Sort by name"
+            aria-label="Sort by name"
+            (click)="sortByName()"
+          >
+            A↓Z
+          </button>
+        </div>
+      </section>
+
+      <aside
+        class="flex flex-col border-l border-gray-300 bg-white lg:sticky lg:top-0 lg:h-[calc(100vh-60px)] lg:w-[440px]"
+      >
+        <h2 class="border-b border-gray-300 py-5 text-center text-2xl font-bold">Merge PDF</h2>
+        <p class="m-6 rounded-md border border-sky-500 bg-sky-50 p-4">
+          @if (files().length < 2) {
+            Please select more PDF files by clicking the + button.
+          } @else {
+            To change the order of your PDFs, drag and drop the files as you want.
+          }
+        </p>
+        <button
+          type="button"
+          class="m-6 mt-auto cursor-pointer rounded-xl bg-[#e5322d] py-6 text-2xl font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="files().length < 2"
+          (click)="merge()"
+        >
+          Merge PDF
+          <span class="ml-3" aria-hidden="true">→</span>
+        </button>
+      </aside>
+    </div>
+  }
+
+  @case ('process') {
+    <div
+      class="flex min-h-[calc(100vh-60px)] flex-col items-center bg-[#f4f3f9] pt-24"
+      role="status"
+    >
+      <div
+        class="h-16 w-16 animate-spin rounded-full border-4 border-[#e5322d] border-t-transparent"
+      ></div>
+      <p class="mt-6 text-[22px] font-bold text-[#33333b]">Merging PDFs...</p>
+    </div>
+  }
+
+  @case ('done') {
+    <app-done-screen
+      title="PDFs have been merged!"
+      downloadLabel="Download merged PDF"
+      current="/merge_pdf"
+      (download)="download()"
+      (back)="back()"
+      (remove)="reset()"
+    />
+  }
+}
